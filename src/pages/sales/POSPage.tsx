@@ -157,7 +157,7 @@ interface PagosObject {
  * Cascada de prioridad (la primera condición que se cumple gana):
  *  1) `noFacturar`            → factura:false, no se emite SIAT.
  *  2) `esSinNombre`           → hardcode CF con valor fiscal (dni=99001 legacy).
- *  3) Datos tipeados a mano   → cliente nominal sin id, se envían los campos.
+ *  3) Datos tipeados a mano   → se envían los campos + id del cliente real, si hay.
  *  4) CF puro (sin nada)      → defaults CF (5/NULL/0/NULL).
  *  5) Cliente del dropdown    → el backend resuelve del id_Cliente.
  */
@@ -266,22 +266,24 @@ function construirBodyCobro(params: {
     };
   }
 
-  // 3) Datos tipeados a mano — cliente nominal sin id, se envían al backend.
+  // 3) Datos tipeados a mano — se envían al backend junto con el id del cliente
+  // real seleccionado (si hay), para que no lo duplique.
   if (tieneDatosTipeados) {
     const dniSanitizado = docTrim.replace(/\D/g, '');
     const dniNum = dniSanitizado ? parseInt(dniSanitizado, 10) : null;
     const esExtranjero =
       params.codigoTipoDocumento === 2 || params.codigoTipoDocumento === 3;
+    const dni = dniNum !== null && Number.isFinite(dniNum) && dniNum > 0 ? dniNum : null;
     return {
       id_Pedido: params.pedidoId,
-      id_Cliente: null,
+      id_Cliente: !esCF && dni !== null && nombreTrim ? parseInt(params.reviewClienteId!, 10) : null,
       pagos: params.pagos,
       pagosFactura: params.pagosFactura ?? null,
       aplicarDescuentos: params.aplicarDescuento,
       factura: true,
       codigoTipoDocumento: params.codigoTipoDocumento,
       nombre: nombreTrim || null,
-      dni: dniNum !== null && Number.isFinite(dniNum) && dniNum > 0 ? dniNum : null,
+      dni,
       complemento: compTrim || null,
       // País sólo si es extranjero — el backend valida que venga y bloquea
       // la factura si falta. Si es CI/NIT/OD queda null (Bolivia implícito).

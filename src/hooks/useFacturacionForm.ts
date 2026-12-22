@@ -189,11 +189,13 @@ export function useFacturacionForm(customers: Customer[]) {
       const dniSanitizado = docTrim.replace(/\D/g, '');
       const dniNum = dniSanitizado ? parseInt(dniSanitizado, 10) : null;
       const esExtranjero = codigoTipoDocumento === TIPO_DOC_CEX || codigoTipoDocumento === TIPO_DOC_PAS;
+      const dni = dniNum !== null && Number.isFinite(dniNum) && dniNum > 0 ? dniNum : null;
       return {
-        id_Cliente: null,
+        // Id del cliente real seleccionado (si hay) para que el backend no lo duplique.
+        id_Cliente: !clienteEsConsumidorFinal && clienteId && dni !== null && nombreTrim ? parseInt(clienteId, 10) : null,
         codigoTipoDocumento,
         nombre: nombreTrim || null,
-        dni: dniNum !== null && Number.isFinite(dniNum) && dniNum > 0 ? dniNum : null,
+        dni,
         complemento: compTrim || null,
         codigoPaisOrigen: esExtranjero ? paisOrigenCodigo : null,
       };
