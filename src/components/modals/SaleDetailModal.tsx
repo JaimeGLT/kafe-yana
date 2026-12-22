@@ -12,10 +12,12 @@ import {
   Undo2,
   Printer,
   Trash2,
+  ExternalLink,
 } from 'lucide-react';
 import { Badge, Modal } from '../ui';
 import { toast } from '../ui/Toast';
 import { formatCurrency, formatDateTime, getPaymentMethodLabel } from '../../utils';
+import { buildSiatConsultaUrl } from '../../utils/siatConsulta';
 import { esEstadoAnuladaSiat } from '../../types/siat';
 import type { Sale } from '../../types';
 import type { NotaAjusteResumen } from '../../types/notaAjuste';
@@ -121,6 +123,17 @@ export const SaleDetailModal: React.FC<Props> = ({
   const devueltoEnNotas = sale.montoNotasAjuste ?? 0;
   const saldoEfectivo = Math.max(0, sale.total - devueltoEnNotas);
   const saldoAgotadoPorNotas = tieneNotas && saldoEfectivo <= 0;
+
+  // Solo facturas que el SIAT tiene registradas (aceptadas o anuladas).
+  const siatUrl = sale.siatAceptada || esEstadoAnuladaSiat(sale.estadoSiat)
+    ? buildSiatConsultaUrl({
+        nit: sale.nitEmisor,
+        cuf: sale.cuf,
+        numero: sale.numeroFactura,
+        fechaEmision: sale.date,
+        tamano: 2,
+      })
+    : null;
 
   // Métodos de pago registrados para esta venta. Una sola entrada cuando
   // el cajero cobró con un único método (lo habitual); varias cuando el
@@ -452,6 +465,17 @@ export const SaleDetailModal: React.FC<Props> = ({
               >
                 <ScrollText className="h-3.5 w-3.5" /> Imprimir factura SIAT
               </button>
+            )}
+            {siatUrl && (
+              <a
+                href={siatUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-coffee-700 text-white text-xs font-medium px-3 py-1.5 hover:bg-coffee-800 transition-colors"
+                title="Abrir la factura en el sitio oficial del SIAT, donde se puede descargar"
+              >
+                <ExternalLink className="h-3.5 w-3.5" /> Ver / descargar en SIAT
+              </a>
             )}
             {sale.siatAceptada &&
               !esEstadoAnuladaSiat(sale.estadoSiat) &&

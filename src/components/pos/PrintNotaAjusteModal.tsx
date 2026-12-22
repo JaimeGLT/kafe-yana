@@ -3,6 +3,7 @@ import { Printer, X, Globe } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { escapeHtml, imprimirEnNavegador } from '../../utils/printBrowser';
 import { montoEnLetras } from '../../utils/montoEnLetras';
+import { buildSiatConsultaUrl } from '../../utils/siatConsulta';
 
 type Tamaño = 'pequeño' | 'mediano';
 
@@ -95,11 +96,12 @@ function etiquetaSucursal(codigo: number | null | undefined): string {
 }
 
 function buildQrUrl(data: PrintNotaAjusteData): string | null {
-  if (!data.numeroNotaCreditoDebito || !data.cuf) return null;
-  const nit = data.nitEmisor || EMISOR_DEFAULTS.nit;
-  const f = formatearFechaBolivia(data.fechaEmision);
-  const fecha = f !== '—' ? f.split(' ')[0]?.split('/').reverse().join('') ?? '' : '';
-  return `https://siat.impuestos.gob.bo/consulta/QR?nit=${nit}&cuf=${encodeURIComponent(data.cuf)}&numero=${data.numeroNotaCreditoDebito}&fecha=${fecha}`;
+  return buildSiatConsultaUrl({
+    nit: data.nitEmisor || EMISOR_DEFAULTS.nit,
+    cuf: data.cuf,
+    numero: data.numeroNotaCreditoDebito,
+    fechaEmision: data.fechaEmision,
+  });
 }
 
 function partirTexto(texto: string, ancho: number): string[] {
