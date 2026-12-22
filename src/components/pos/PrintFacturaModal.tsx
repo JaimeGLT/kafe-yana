@@ -5,6 +5,7 @@ import { escapeHtml, imprimirEnNavegador } from '../../utils/printBrowser';
 import { montoEnLetras } from '../../utils/montoEnLetras';
 import logoUrl from '../../assets/img/logo.svg';
 import { UNITS } from '../../data/units';
+import { buildSiatConsultaUrl } from '../../utils/siatConsulta';
 
 type Tamaño = 'pequeño' | 'mediano';
 type Destino = 'principal' | 'cocina' | 'barra';
@@ -134,11 +135,12 @@ function etiquetaSucursal(codigo: number | null | undefined): string {
 }
 
 function buildQrUrl(data: PrintFacturaData): string | null {
-  if (!data.numeroFactura || !data.cuf) return null;
-  const nit = data.nitEmisor || EMISOR_DEFAULTS.nit;
-  const f = formatearFechaBolivia(data.fechaEmision);
-  const fecha = f !== '—' ? f.split(' ')[0]?.split('/').reverse().join('') ?? '' : '';
-  return `https://siat.impuestos.gob.bo/consulta/QR?nit=${nit}&cuf=${encodeURIComponent(data.cuf)}&numero=${data.numeroFactura}&fecha=${fecha}`;
+  return buildSiatConsultaUrl({
+    nit: data.nitEmisor || EMISOR_DEFAULTS.nit,
+    cuf: data.cuf,
+    numero: data.numeroFactura,
+    fechaEmision: data.fechaEmision,
+  });
 }
 
 function partirTexto(texto: string, ancho: number): string[] {
